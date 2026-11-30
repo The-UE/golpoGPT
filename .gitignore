@@ -1,0 +1,41 @@
+# Python bytecode and tooling
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Data exports and large source shards
+Data/*.parquet
+Data/*.txt
+Data/*.text
+
+# Training outputs, model artifacts, and logs
+weights/
+checkpoints/
+runs/
+wandb/
+logs/
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
