@@ -232,7 +232,7 @@ class BPETokenizer:
 
 
     def save_tokenizer(self,vocab_path="vocab.json",merges_path="merges.json"):
-        # vocab.json: human readable only (bytes can't go in json directly)
+        # vocab.json: human readable dict
         readable={i:tok.decode("utf-8",errors="backslashreplace") for i,tok in self.vocab.items()}
         with open(vocab_path,"w",encoding="utf-8") as f:
             json.dump(readable,f,ensure_ascii=False,indent=1)
