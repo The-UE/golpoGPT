@@ -232,12 +232,12 @@ class BPETokenizer:
 
 
     def save_tokenizer(self,vocab_path="vocab.json",merges_path="merges.json"):
-        # vocab.json: human readable dict
+        # vocab.json: human readable format
         readable={i:tok.decode("utf-8",errors="backslashreplace") for i,tok in self.vocab.items()}
         with open(vocab_path,"w",encoding="utf-8") as f:
             json.dump(readable,f,ensure_ascii=False,indent=1)
 
-        # merges.json: ordered list of [a, b]; the position in the list gives the new id (256 + index)
+        # merges.json: merge rules in bytes pair
         merge_list=[[a,b] for (a,b),_ in sorted(self.merges.items(),key=lambda kv:kv[1])]
         with open(merges_path,"w",encoding="utf-8") as f:
             json.dump(merge_list,f)
@@ -245,13 +245,10 @@ class BPETokenizer:
 
     def load_tokenizer(self,merges_path="merges.json"):
         self.reset()
-        with open(merges_path,"r",encoding="utf-8") as f:
-            merge_list=json.load(f)
-
-        # the vocab is rebuilt from the merges, so only merges.json is needed
+        with open(merges_path,"r",encoding="utf-8") as f:  merge_list=json.load(f)
+       
         self.vocab=Helpers.build_vocab()
-        for a,b in merge_list:
-            Helpers.add_new_merge_rule(self.vocab,self.merges,(a,b))
+        for a,b in merge_list:  Helpers.add_new_merge_rule(self.vocab,self.merges,(a,b))   
         self.setup_special_tokens()
 
         return self.vocab,self.merges
