@@ -1,40 +1,42 @@
 # Golpo GPT 24M 📖
 
-A small GPT that writes short English stories. Give it a `Topic | Theme | Style` or let it write whatever it wants.
+Golpo GPT 24M is a 24.4M-parameter, decoder-only language model that generates short English stories. Generation can be guided with a structured prompt (`Topic | Theme | Style`) or run without a prompt.
 
-24.4M parameters. Everything is built from scratch in PyTorch. No Hugging Face `transformers`, no pretrained weights. Tokenizer, attention, model, training loop, all mine.
+All components are implemented from scratch in PyTorch, without Hugging Face `transformers` or pretrained weights: the tokenizer, embeddings, attention, transformer blocks, model, and training loop.
 
 ---
 
 ## Highlights
 
-- **24.4M** parameters (12 layers, 384 size, 6 attention heads, 512 token context)
-- Better results: best validation loss **1.8493** (perplexity **6.36**)
-- Controlled stories: trained so you can give a topic, theme and style, or give nothing
-- Runs on a small GPU: trained on a **4 GB laptop GPU (RTX 3050 Ti)** in about **4.5 hours**
-- Training can stop and resume anytime, checkpoints are saved safely
+- **Model:** 24,440,064 parameters, 12 layers, 384 embedding size, 6 attention heads, 512-token context window.
+- **Result:** best validation loss of **1.8493** at step 18,500.
+- **Controllable generation:** trained on a mix of prompted (80%) and unprompted (20%) stories, so it supports both modes.
+- **Low hardware requirements:** trained in about 4.5 hours on a single 4 GB laptop GPU (NVIDIA RTX 3050 Ti)
+- **Resumable training:** checkpoints are written safely and training can be resumed at any point.
 
 ---
 
-## What I built
+## Implementation
 
-All of it is in `Modules/`:
+All model code is in `Modules/`:
 
-- **`tokenizer.py`**: my own BPE tokenizer. Starts from raw bytes, learns 7,933 merges, vocab size 8,192. Has 3 special tokens: `<|user|>`, `<|assistant|>`, `<|endoftext|>`. Compresses text about 4.34 bytes per token, and decoding gives back the exact original text.
-- **`embeddings.py`**: turns token IDs into vectors and adds position information.
-- **`MHA.py`**: attention. The model can only look at earlier words, never future ones.
-- **`transformer.py`**: the transformer block (attention + feed-forward).
-- **`gpt.py`**: the full model. Has `forward` for training and `generate` for writing stories.
+| File | Description |
+|---|---|
+| `tokenizer.py` | Byte-level BPE tokenizer, implemented from scratch. Trained on the dataset with 7,933 merges for a vocabulary of 8,192 tokens, including special tokens `<\|user\|>`, `<\|assistant\|>` and `<\|endoftext\|>`. Achieves about 4.34 bytes per token, and decoding reproduces the original text exactly. |
+| `embeddings.py` | Token embeddings and fixed sinusoidal positional encoding. |
+| `MHA.py` | Causal multi-head self-attention. Each position can only attend to earlier positions. |
+| `transformer.py` | Transformer block: attention and feed-forward layers with residual connections. |
+| `gpt.py` | Full model, with a `forward` method for training and a `generate` method for sampling. |
 
-Training code is in `Train/train_gpt.ipynb`. It figures out the biggest batch size your GPU can handle by itself, so you don't have to guess.
+The training notebook (`Train/train_gpt.ipynb`) automatically selects the largest batch size that fits in GPU memory.
 
 ---
 
 ## Dataset
 
-[SimpleStories](https://huggingface.co/datasets/SimpleStories/SimpleStories): short stories with topic, theme and style labels.
+[SimpleStories](https://huggingface.co/datasets/SimpleStories/SimpleStories): short synthetic stories with topic, theme and style labels.
 
-I turned it into two kinds of text:
+The data is converted to plain text in two formats:
 
 ```text
 # With prompt (80%)
@@ -54,45 +56,53 @@ Story: ...<|endoftext|>
 
 ## Results
 
-Trained for 20,000 steps on one RTX 3050 Ti laptop GPU (about 744 ms per step).
+Training ran for 20,000 steps at roughly 744 ms per step on one RTX 3050 Ti laptop GPU.
 
 | Metric | Value |
 |---|---|
 | Parameters | 24,440,064 |
-| Best validation loss | **1.8493** at step 18,500 (perplexity 6.36) |
-| Final train / val loss | 1.8238 / 1.8502 |
-| Random guessing loss | 9.0109 |
+| Best validation loss | **1.8493** at step 18,500 |
+| Final train / validation loss | 1.8238 / 1.8502 |
+| Random-guessing loss | 9.0109 |
 | Peak VRAM | 2.77 / 4.3 GB |
 
-Train and validation loss stay very close, so the model is not just memorizing.
+Training and validation loss remain close throughout, which indicates the model is not overfitting.
 
-### Training animation
+<div align="center">
 
-<img src="final_gpt_model/training_animation.gif" alt="Training dashboard animation" width="600">
+<table align="center">
+  <tr><th align="center">Training dashboard</th></tr>
+  <tr><td align="center"><img src="final_gpt_model/training_animation.gif" alt="Training dashboard" width="760"></td></tr>
+</table>
 
-### Loss curve
+<br>
 
-<img src="final_gpt_model/loss_curve.png" alt="Training and validation loss curve" width="600">
+<table align="center">
+  <tr><th align="center">Training vs. validation loss</th></tr>
+  <tr><td align="center"><img src="final_gpt_model/loss_curve.png" alt="Training and validation loss" width="440"></td></tr>
+</table>
 
-### How loss dropped
+</div>
 
-| Step | Train Loss | Val Loss | Val Perplexity |
-|---:|---:|---:|---:|
-| 0 | n/a | 9.0109 | 8,192.00 |
-| 500 | 4.5658 | 4.5679 | 96.34 |
-| 1,000 | 3.5176 | 3.5264 | 34.00 |
-| 2,000 | 2.8742 | 2.8798 | 17.81 |
-| 5,000 | 2.2671 | 2.2860 | 9.84 |
-| 10,000 | 1.9961 | 2.0038 | 7.42 |
-| 15,000 | 1.8796 | 1.8947 | 6.65 |
-| **18,500 (best)** | **1.8305** | **1.8493** | **6.36** |
-| 20,000 (final) | 1.8238 | 1.8502 | 6.36 |
+### Loss at key steps
+
+| Step | Train Loss | Validation Loss |
+|---:|---:|---:|
+| 0 | n/a | 9.0109 |
+| 500 | 4.5658 | 4.5679 |
+| 1,000 | 3.5176 | 3.5264 |
+| 2,000 | 2.8742 | 2.8798 |
+| 5,000 | 2.2671 | 2.2860 |
+| 10,000 | 1.9961 | 2.0038 |
+| 15,000 | 1.8796 | 1.8947 |
+| **18,500 (best)** | **1.8305** | **1.8493** |
+| 20,000 (final) | 1.8238 | 1.8502 |
 
 ---
 
-## Sample stories
+## Sample Outputs
 
-Not edited. Settings: `temperature=0.8`, `top_k=50`.
+Unedited samples generated with `temperature=0.8` and `top_k=50`.
 
 **With prompt (`Topic: treasure hunts | Theme: Curiosity | Style: whimsical`):**
 > Across the field, a boy named Leo watched the sunset on a clear day. One morning, he noticed a kite flying high in the sky. "I want to fly it!" he shouted, filled with excitement. The kite danced among the clouds, and with a happy heart, he ran and tried to catch it.
@@ -104,11 +114,11 @@ Not edited. Settings: `temperature=0.8`, `top_k=50`.
 **Without prompt (`Story:`):**
 > Suddenly, a bright light appeared at the edge of the forest. It was a spaceship, glowing with colors and colors. Inside, a girl named Mia looked out the window. She saw a little robot named Spark. Spark was made of candy. Mia loved to eat and dance. It twirled and jumped, making her laugh. But when she asked Spark, Spark said, "What did you do for the first time?" Mia smiled and said, "I wanted to go home." Spark beeped, "But I learned a lot to fun!" Mia thought about this. It felt happy to have a friend like Mia.
 
-It's a tiny model, so stories can get a bit weird. That's expected.
+As expected for a model of this size, outputs are fluent at the sentence level but can lose coherence over longer passages.
 
 ---
 
-## Compared to other models
+## Comparison
 
 | | **Golpo GPT 24M** | GPT-1 | GPT-2 Small |
 |---|---:|---:|---:|
@@ -117,32 +127,32 @@ It's a tiny model, so stories can get a bit weird. That's expected.
 | Embedding size | **384** | 768 | 768 |
 | Attention heads | **6** | 12 | 12 |
 | Context length | **512** | 512 | 1,024 |
-| Vocab size | **8,192** | 40,478 | 50,257 |
+| Vocabulary size | **8,192** | 40,478 | 50,257 |
 
-It's about 5× smaller than GPT-1 and GPT-2 Small. Don't expect ChatGPT. It was trained from scratch on a 4 GB laptop GPU.
+Golpo GPT 24M is about 5× smaller than GPT-1 and GPT-2 Small. It is intended as a compact, from-scratch implementation trained on limited hardware, not as a general-purpose assistant.
 
 ---
 
-## Project structure
+## Project Structure
 
 ```text
 golpoGPT24M/
 ├── Modules/
 │   ├── tokenizer.py          # BPE tokenizer
-│   ├── embeddings.py         # token + position embeddings
+│   ├── embeddings.py         # token and positional embeddings
 │   ├── MHA.py                # attention
 │   ├── transformer.py        # transformer block
-│   └── gpt.py                # full model + story generation
+│   └── gpt.py                # full model and text generation
 ├── Train/
-│   ├── dataprep.ipynb        # makes train.txt and val.txt from the dataset
+│   ├── dataprep.ipynb        # builds train.txt and val.txt from the dataset
 │   ├── train_tokenizer.ipynb # trains the tokenizer
 │   └── train_gpt.ipynb       # trains the model
 ├── Inference/
-│   ├── inference_tokenizer.ipynb  # play with the tokenizer
+│   ├── inference_tokenizer.ipynb  # tokenizer encode/decode demo
 │   └── inference_gpt.ipynb        # placeholder
 ├── final_gpt_model/          # config, loss history, plots, tokenizer files, model.pt (gitignored)
 ├── weights/                  # tokenizer files (gitignored)
-├── checkpoints/              # resume checkpoints (gitignored)
+├── checkpoints/              # resumable checkpoints (gitignored)
 ├── Data/                     # dataset and token files (gitignored)
 ├── requirements.txt
 └── Readme.md
@@ -150,7 +160,7 @@ golpoGPT24M/
 
 ---
 
-## How to run
+## Usage
 
 ### 1. Install (Python 3.11)
 
@@ -160,7 +170,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Different CUDA version or CPU only? Install the right `torch` from [pytorch.org](https://pytorch.org/get-started/locally/), plus `numpy`, `pandas`, `pyarrow`, `matplotlib`, `pillow`, `ipykernel`.
+For a different CUDA version or CPU-only use, install the matching `torch` build from [pytorch.org](https://pytorch.org/get-started/locally/), along with `numpy`, `pandas`, `pyarrow`, `matplotlib`, `pillow` and `ipykernel`.
 
 ### 2. Train
 
@@ -201,8 +211,3 @@ if tokenizer.EOT_id in tokens:
 
 print(tokenizer.decode(tokens))
 ```
-
-
-
-
-
