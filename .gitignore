@@ -29,7 +29,6 @@ runs/
 wandb/
 logs/
 *.ckpt
-*.pt
 *.pth
 *.bin
 *.safetensors
