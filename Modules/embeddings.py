@@ -37,13 +37,12 @@ class PositionalEmbedding(nn.Module):
             torch.arange(0, embedding_dim, 2, dtype=torch.float)
             * (-math.log(10000.0) / embedding_dim))
 
-        pem[:,0::2]=torch.sin(pos*freq) # for even dims 
-        pem[:,1::2]=torch.cos(pos*freq) #for odd dims 
+        pem[:, 0::2] = torch.sin(pos * freq)  # for even dimensions
+        pem[:, 1::2] = torch.cos(pos * freq)  # for odd dimensions
 
         return pem
 
 
-    
     def forward(self,E:torch.Tensor)->torch.Tensor:  # E-embedding,shape(B,T,embedding_dim)
         seq_len=E.size(1)
         return E+self.PEM[: seq_len]
