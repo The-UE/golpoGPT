@@ -84,22 +84,6 @@ Training and validation loss remain close throughout, which indicates the model 
 
 </div>
 
-### Loss at key steps
-
-| Step | Train Loss | Validation Loss |
-|---:|---:|---:|
-| 0 | n/a | 9.0109 |
-| 500 | 4.5658 | 4.5679 |
-| 1,000 | 3.5176 | 3.5264 |
-| 2,000 | 2.8742 | 2.8798 |
-| 5,000 | 2.2671 | 2.2860 |
-| 10,000 | 1.9961 | 2.0038 |
-| 15,000 | 1.8796 | 1.8947 |
-| **18,500 (best)** | **1.8305** | **1.8493** |
-| 20,000 (final) | 1.8238 | 1.8502 |
-
----
-
 ## Sample Outputs
 
 Unedited samples generated with `temperature=0.8` and `top_k=50`.
