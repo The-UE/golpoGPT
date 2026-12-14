@@ -408,13 +408,17 @@ The following comparison illustrates the difference in model configurations. It 
 
 Golpo GPT is approximately five times smaller than GPT-1 and GPT-2 Small. It is designed as a compact language-modeling project that can be trained on limited hardware, rather than as a general-purpose assistant.
 
+
 ## Limitations
 
-- **Model capacity:** Its 24.4M parameters limit its ability to capture complex language patterns.
-- **Context length:** The model supports a maximum context of 512 tokens.
-- **Narrative consistency:** Generated stories may lose plot coherence over longer passages.
-- **Domain scope:** The model is trained specifically for short English story generation and is not designed for general-purpose conversational tasks.
-- **Hardware constraints:** The architecture and training configuration were selected for limited consumer GPU resources.
+> [!CAUTION]
+>
+> - **Model capacity:** Its 24.4M parameters limit its ability to capture complex language patterns.
+> - **Context length:** The model supports a maximum context of 512 tokens.
+> - **Narrative consistency:** Generated stories may lose plot coherence over longer passages.
+> - **Domain scope:** The model is trained specifically for short English story generation and is not designed for general-purpose conversational tasks.
+> - **Hardware constraints:** The architecture and training configuration were selected for limited consumer GPU resources.
+
 
 ## Project Scope
 
