@@ -31,23 +31,6 @@ The model supports both structured prompt-guided generation and unprompted story
 
 It was trained on a single NVIDIA RTX 3050 Ti laptop GPU with 4 GB VRAM.
 
-## Model at a Glance
-
-| Specification | Value |
-|:---|---:|
-| Total parameters | **24,440,064** |
-| Architecture | Decoder-only Transformer |
-| Transformer blocks | 12 |
-| Embedding dimension | 384 |
-| Attention heads | 6 |
-| Dimension per head | 64 |
-| Feed-forward dimension | 1,536 |
-| Context window | 512 tokens |
-| Vocabulary size | 8,192 |
-| Best validation loss | **1.8493** |
-| Training steps | 20,000 |
-| Training duration | ~4.5 hours |
-
 ## Architecture
 
 Golpo GPT follows a GPT-style decoder-only Transformer architecture.
