@@ -278,7 +278,6 @@ golpoGPT24M/
 │   ├── loss_curve.png
 │   └── training_animation.gif
 │
-├── weights/
 ├── checkpoints/
 ├── Data/
 │
