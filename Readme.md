@@ -262,7 +262,8 @@ The tokenizer is implemented from scratch using byte-level Byte Pair Encoding (B
 | Vocabulary size | 8,192 |
 | Number of merges | 7,933 |
 | Average compression | ~4.34 bytes/token |
-| Special tokens | `<|user|>`, `<|assistant|>`, `<|endoftext|>` |
+| Special tokens | <code>&lt;&#124;user&#124;&gt;</code>, <code>&lt;&#124;assistant&#124;&gt;</code>, <code>&lt;&#124;endoftext&#124;&gt;</code> |
+
 
 The tokenizer reproduces the original text exactly during decoding.
 
